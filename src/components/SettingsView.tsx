@@ -477,13 +477,13 @@ export const SettingsView: React.FC = () => {
         </div>
 
         {canEdit && (
-          <form onSubmit={handleAddPhase} className="flex gap-2 pt-1">
+          <form onSubmit={handleAddPhase} className="flex items-center gap-2 pt-1">
             <input
               type="text"
               value={newPhaseName}
               onChange={(e) => setNewPhaseName(e.target.value)}
               placeholder="New phase (e.g. Borewell)"
-              className="flex-1 px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="flex-1 min-w-0 px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600"
             />
             <input
               type="number"
@@ -491,11 +491,11 @@ export const SettingsView: React.FC = () => {
               value={newPhaseBudget}
               onChange={(e) => setNewPhaseBudget(e.target.value)}
               placeholder="Budget"
-              className="w-24 px-2.5 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-20 shrink-0 px-2.5 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600"
             />
             <button
               type="submit"
-              className="px-3 py-2 rounded-xl bg-teal-700 text-white text-xs font-semibold flex items-center gap-1"
+              className="shrink-0 px-3 py-2 rounded-xl bg-teal-700 text-white text-xs font-semibold flex items-center gap-1"
             >
               <Plus className="w-3.5 h-3.5" /> Add
             </button>
@@ -576,17 +576,17 @@ export const SettingsView: React.FC = () => {
         )}
 
         {canEdit && (
-          <form onSubmit={handleAddTag} className="flex gap-2">
+          <form onSubmit={handleAddTag} className="flex items-center gap-2">
             <input
               type="text"
               value={newTagName}
               onChange={(e) => setNewTagName(e.target.value)}
               placeholder="New tag (e.g. Granite)"
-              className="flex-1 px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="flex-1 min-w-0 px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600"
             />
             <button
               type="submit"
-              className="px-3 py-2 rounded-xl bg-teal-700 text-white text-xs font-semibold flex items-center gap-1"
+              className="shrink-0 px-3 py-2 rounded-xl bg-teal-700 text-white text-xs font-semibold flex items-center gap-1"
             >
               <Plus className="w-3.5 h-3.5" /> Add
             </button>
@@ -654,12 +654,12 @@ export const SettingsView: React.FC = () => {
                 value={inviteEmail}
                 onChange={(e) => setInviteEmail(e.target.value)}
                 placeholder="Invite email (family / supervisor)"
-                className="flex-1 px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="flex-1 min-w-0 px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600"
               />
               <select
                 value={inviteRole}
                 onChange={(e) => setInviteRole(e.target.value as MemberRole)}
-                className="px-2.5 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white"
+                className="shrink-0 px-2.5 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white"
               >
                 <option value="editor">Editor</option>
                 <option value="viewer">Viewer</option>
