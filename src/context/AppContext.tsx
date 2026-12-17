@@ -7,6 +7,7 @@ interface AppContextValue {
   session: Session | null;
   user: User | null;
   authLoading: boolean;
+  projectsLoading: boolean;
   dataLoading: boolean;
   error: string | null;
   projects: Project[];
@@ -61,6 +62,7 @@ const LAST_PHASE_KEY = 'buildtrack_last_phase_id';
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [session, setSession] = useState<Session | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [projectsLoading, setProjectsLoading] = useState(true);
   const [dataLoading, setDataLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -85,10 +87,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) {
       setAuthLoading(false);
+      setProjectsLoading(false);
       return;
     }
 
     supabase.auth.getSession().then(({ data }) => {
+      if (!data.session?.user) {
+        setProjectsLoading(false);
+      }
       setSession(data.session);
       setAuthLoading(false);
     });
@@ -96,6 +102,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (nextSession?.user) {
+        setProjectsLoading(true);
+      } else {
+        setProjectsLoading(false);
+      }
       setSession(nextSession);
       setAuthLoading(false);
     });
@@ -106,31 +117,37 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const loadProjects = useCallback(async () => {
     if (!supabase || !session?.user) {
       setProjects([]);
+      setProjectsLoading(false);
       return;
     }
 
+    setProjectsLoading(true);
     setError(null);
-    // Claim any pending email invites for this logged-in user
-    await supabase.rpc('claim_project_invites');
+    try {
+      // Claim any pending email invites for this logged-in user
+      await supabase.rpc('claim_project_invites');
 
-    const { data, error: projErr } = await supabase
-      .from('projects')
-      .select('*')
-      .order('created_at', { ascending: true });
+      const { data, error: projErr } = await supabase
+        .from('projects')
+        .select('*')
+        .order('created_at', { ascending: true });
 
-    if (projErr) {
-      setError(projErr.message);
-      return;
-    }
-
-    const list = (data ?? []) as Project[];
-    setProjects(list);
-
-    if (list.length > 0) {
-      const savedExists = list.some((p) => p.id === activeProjectId);
-      if (!savedExists) {
-        setActiveProjectId(list[0].id);
+      if (projErr) {
+        setError(projErr.message);
+        return;
       }
+
+      const list = (data ?? []) as Project[];
+      setProjects(list);
+
+      if (list.length > 0) {
+        const savedExists = list.some((p) => p.id === activeProjectId);
+        if (!savedExists) {
+          setActiveProjectId(list[0].id);
+        }
+      }
+    } finally {
+      setProjectsLoading(false);
     }
   }, [session?.user, activeProjectId, setActiveProjectId]);
 
@@ -143,6 +160,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setTags([]);
       setExpenses([]);
       setMembers([]);
+      setProjectsLoading(false);
     }
   }, [session?.user, loadProjects]);
 
@@ -435,6 +453,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         session,
         user: session?.user ?? null,
         authLoading,
+        projectsLoading,
         dataLoading,
         error,
         projects,

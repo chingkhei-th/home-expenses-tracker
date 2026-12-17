@@ -43,6 +43,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
   }, [expenses, phases]);
 
   const recentExpenses = expenses.slice(0, 8);
+  const groupedRecent = useMemo(() => {
+    const map = new Map<string, { items: Expense[]; dayTotal: number }>();
+    for (const exp of recentExpenses) {
+      const existing = map.get(exp.expense_date);
+      if (existing) {
+        existing.items.push(exp);
+        existing.dayTotal += exp.amount;
+      } else {
+        map.set(exp.expense_date, { items: [exp], dayTotal: exp.amount });
+      }
+    }
+    return Array.from(map.entries());
+  }, [recentExpenses]);
   const phaseMap = useMemo(() => new Map(phases.map((p) => [p.id, p])), [phases]);
 
   const budgetPct =
@@ -179,19 +192,29 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </p>
           </div>
         ) : (
-          <div className="space-y-2">
-            {recentExpenses.map((exp) => (
-              <div key={exp.id} className="space-y-1">
-                <p className="text-[11px] font-medium text-slate-400 px-1">
-                  {formatDisplayDate(exp.expense_date)}
-                </p>
-                <ExpenseRow
-                  expense={exp}
-                  phase={exp.phase_id ? phaseMap.get(exp.phase_id) : undefined}
-                  tags={tags}
-                  currency={currency}
-                  onClick={() => onEditExpense(exp)}
-                />
+          <div className="space-y-4">
+            {groupedRecent.map(([date, group]) => (
+              <div key={date} className="space-y-2">
+                <div className="flex items-center justify-between px-1">
+                  <span className="text-xs font-bold text-slate-500">
+                    {formatDisplayDate(date)}
+                  </span>
+                  <span className="text-xs font-semibold text-slate-600 tabular-nums">
+                    {formatCurrency(group.dayTotal, currency)}
+                  </span>
+                </div>
+                <div className="space-y-2">
+                  {group.items.map((exp) => (
+                    <ExpenseRow
+                      key={exp.id}
+                      expense={exp}
+                      phase={exp.phase_id ? phaseMap.get(exp.phase_id) : undefined}
+                      tags={tags}
+                      currency={currency}
+                      onClick={() => onEditExpense(exp)}
+                    />
+                  ))}
+                </div>
               </div>
             ))}
           </div>

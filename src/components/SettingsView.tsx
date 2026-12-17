@@ -15,6 +15,7 @@ export const SettingsView: React.FC = () => {
     phases,
     tags,
     members,
+    createProject,
     updateProject,
     deleteProject,
     addPhase,
@@ -40,6 +41,10 @@ export const SettingsView: React.FC = () => {
   const [inviteRole, setInviteRole] = useState<MemberRole>('editor');
   const [editingProjectName, setEditingProjectName] = useState(false);
   const [projectNameDraft, setProjectNameDraft] = useState('');
+  const [showNewProject, setShowNewProject] = useState(false);
+  const [newProjectName, setNewProjectName] = useState('');
+  const [newProjectCurrency, setNewProjectCurrency] = useState('₹');
+  const [creatingProject, setCreatingProject] = useState(false);
   const [confirmDeleteProject, setConfirmDeleteProject] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -169,6 +174,23 @@ export const SettingsView: React.FC = () => {
     }
   };
 
+  const handleCreateProject = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newProjectName.trim();
+    if (!trimmed) return;
+    setCreatingProject(true);
+    try {
+      await createProject(trimmed, newProjectCurrency);
+      setNewProjectName('');
+      setShowNewProject(false);
+      showMsg(`Project "${trimmed}" created`);
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to create project'));
+    } finally {
+      setCreatingProject(false);
+    }
+  };
+
   return (
     <div className="space-y-5 pb-4">
       {feedback && (
@@ -278,16 +300,68 @@ export const SettingsView: React.FC = () => {
                   </button>
                 </div>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => setConfirmDeleteProject(true)}
-                  className="text-xs font-semibold text-red-600 hover:text-red-700 flex items-center gap-1.5"
-                >
-                  <Trash2 className="w-3.5 h-3.5" /> Delete Project
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteProject(true)}
+                    className="text-xs font-semibold text-red-600 hover:text-red-700 flex items-center gap-1.5"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" /> Delete Project
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowNewProject((v) => !v)}
+                    className="text-xs font-semibold text-teal-700 hover:text-teal-800 flex items-center gap-1"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> New Project
+                  </button>
+                </>
               )}
             </div>
           </div>
+        )}
+
+        {!isOwner && (
+          <div className="pt-2 border-t border-slate-100 flex justify-end">
+            <button
+              type="button"
+              onClick={() => setShowNewProject((v) => !v)}
+              className="text-xs font-semibold text-teal-700 hover:text-teal-800 flex items-center gap-1"
+            >
+              <Plus className="w-3.5 h-3.5" /> New Project
+            </button>
+          </div>
+        )}
+
+        {showNewProject && (
+          <form onSubmit={handleCreateProject} className="pt-2 border-t border-slate-100 flex gap-2">
+            <input
+              type="text"
+              required
+              autoFocus
+              value={newProjectName}
+              onChange={(e) => setNewProjectName(e.target.value)}
+              placeholder="Project name (e.g. Guest House)"
+              className="flex-1 min-w-0 px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600"
+            />
+            <select
+              value={newProjectCurrency}
+              onChange={(e) => setNewProjectCurrency(e.target.value)}
+              className="px-2.5 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white"
+            >
+              <option value="₹">₹</option>
+              <option value="$">$</option>
+              <option value="€">€</option>
+              <option value="£">£</option>
+            </select>
+            <button
+              type="submit"
+              disabled={creatingProject}
+              className="px-3 py-2 rounded-xl bg-teal-700 text-white text-xs font-semibold disabled:opacity-50"
+            >
+              {creatingProject ? 'Creating...' : 'Create'}
+            </button>
+          </form>
         )}
       </section>
 
